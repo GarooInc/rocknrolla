@@ -6,7 +6,7 @@ import { FaPlus } from "react-icons/fa6";
 import { useRouter } from 'next/navigation';
 
 
-const SuccessSquares = ({ tag }) => {
+const SuccessSquares = ({ tag, blogIds = [] }) => {
     const [successSquares, setSuccessSquares] = useState(null);
     const api = process.env.NEXT_PUBLIC_API_URL;
     const pb = new PocketBase(api);
@@ -23,7 +23,21 @@ const SuccessSquares = ({ tag }) => {
                     sort: 'created',
                     filter: `tag = "${tag}"`,
                 });
-                setSuccessSquares(records);
+
+                let extraItems = [];
+                if (blogIds.length > 0) {
+                    const filter = blogIds.map(id => `id = "${id}"`).join(' || ');
+                    const blogRecords = await pb.collection('blog').getFullList({ filter });
+                    extraItems = blogRecords.map(b => ({
+                        ...b,
+                        minicover: b.cover,
+                        text_minicover_en: 'SALUTARIS',
+                        text_minicover_es: 'SALUTARIS',
+                        _isBlog: true,
+                    }));
+                }
+
+                setSuccessSquares([...records, ...extraItems]);
             } catch (error) {
                 console.error("Error fetching data: ", error);
             }
@@ -53,9 +67,15 @@ const SuccessSquares = ({ tag }) => {
 
     const handleNavigate = (successSquare) => {
         const title = successSquare[`title_${currentLocale}`];
-        successSquare && successSquare.videos != null ? 
-        router.push(`/project/${generateSlug(title)}-${successSquare.id}`) : 
-        " ";
+        if (successSquare._isBlog) {
+            successSquare.cover != null ?
+            router.push(`/blogpost/${removeAccents(title).replace(/\s+/g, '-').toLowerCase()}_${successSquare.id}`) :
+            " ";
+        } else {
+            successSquare && successSquare.videos != null ?
+            router.push(`/project/${generateSlug(title)}-${successSquare.id}`) :
+            " ";
+        }
     }
 
 

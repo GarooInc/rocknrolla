@@ -22,6 +22,7 @@ const BlogSquares = ({ tag }) => {
       try {
         const records = await pb.collection("blog").getFullList({
           sort: "created",
+          filter: 'id != "mrnan84na133lwt"',
         });
         setBlogs(records);
       } catch (error) {

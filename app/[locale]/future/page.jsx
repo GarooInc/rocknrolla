@@ -28,7 +28,7 @@ export default async function Future({ params: { locale } }) {
             <div className='container_page relative justify-center items-center'>
                     <div className='flex flex-col gap-10 md:gap-12'>
                         <LineTitle text={t('general:sucess_cases')} secondary />
-                        <SuccessSquares tag={"FUTURE"}/>
+                        <SuccessSquares tag={"FUTURE"} blogIds={["mrnan84na133lwt"]} />
                     </div>
                     <div className='flex flex-col items-center justify-center w-full gap-10'>
                         <LineTitle text={t('general:leadership')} secondary />
