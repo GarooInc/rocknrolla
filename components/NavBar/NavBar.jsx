@@ -50,6 +50,16 @@ const NavBar = ({secondary}) => {
         setActiveSubmenu(activeSubmenu === index ? null : index); // Cierra el submenu si es el mismo, lo abre si es otro
     };
 
+    const handleMobileNavigation = (link) => {
+        setShowMobileMenu(false);
+        setActiveSubmenu(null);
+        if (link.startsWith('mailto:')) {
+            window.location.href = link;
+        } else {
+            router.push(link);
+        }
+    };
+
     const handleClickOutside = (event) => {
         if (menuRef.current && !menuRef.current.contains(event.target)) {
             setShowMobileMenu(false);
@@ -149,20 +159,21 @@ const NavBar = ({secondary}) => {
                                     {item.name}
                                 </button>
                                 ) : (
-                                <a
+                                <button
+                                    type="button"
                                     className="nav-item cursor-pointer"
-                                    href={item.link}
+                                    onClick={() => handleMobileNavigation(item.link)}
                                 >
                                     {item.name}
-                                </a>
+                                </button>
                                 )}
                             {item.submenu && activeSubmenu === index && (
                             <ul className="submenuitem bg-white text-black mt-2 shadow-lg p-4">
                                 {item.submenu.map((subitem, subindex) => (
-                                <li key={subindex} className="my-2 hover:bg-gray-200 p-2">
-                                    <a href={subitem.link} className="menu_item_mobile">
+                                <li key={subindex} className="my-2 hover:bg-gray-200 p-2" onClick={() => handleMobileNavigation(subitem.link)}>
+                                    <span className="menu_item_mobile cursor-pointer">
                                     {subitem.name}
-                                    </a>
+                                    </span>
                                 </li>
                                 ))}
                             </ul>
