@@ -1,9 +1,10 @@
 "use client"
 import React, { useState, useRef, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { IoMenu } from "react-icons/io5";
 import { MdClose } from "react-icons/md";
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher';
 
@@ -14,6 +15,7 @@ const NavBar = ({secondary}) => {
     const menuRef = useRef(null);
 
     const router = useRouter();
+    const pathname = usePathname();
 
     const menu = [
         {
@@ -51,14 +53,21 @@ const NavBar = ({secondary}) => {
     };
 
     const handleMobileNavigation = (link) => {
-        setShowMobileMenu(false);
-        setActiveSubmenu(null);
+        flushSync(() => {
+            setShowMobileMenu(false);
+            setActiveSubmenu(null);
+        });
         if (link.startsWith('mailto:')) {
             window.location.href = link;
         } else {
             router.push(link);
         }
     };
+
+    useEffect(() => {
+        setShowMobileMenu(false);
+        setActiveSubmenu(null);
+    }, [pathname]);
 
     const handleClickOutside = (event) => {
         if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -138,11 +147,8 @@ const NavBar = ({secondary}) => {
                     </div>
                 </div>
 
-                <ul
-                    className={`menu menu-vertical menu_items_animated ${
-                    showMobileMenu ? '-translate-x-0' : 'translate-x-full'
-                    }`}
-                >
+                {showMobileMenu && (
+                <ul className="menu menu-vertical menu_items_animated">
                 <button onClick={toggleMobileMenu} className="w-full justify-end flex">
                 <MdClose size={30} className="text-white" />
                 </button>
@@ -197,6 +203,7 @@ const NavBar = ({secondary}) => {
                     </a>
                 </div>
             </ul>
+                )}
             </div>
 
             <div className="xl:flex hidden justify-end">
