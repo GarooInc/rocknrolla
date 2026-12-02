@@ -49,6 +49,8 @@ const ContactForm = () => {
     const [currentlyWorking, setCurrentlyWorking] = useState('');
     const [workAvailability, setWorkAvailability] = useState('');
     const [salaryExpectation, setSalaryExpectation] = useState('');
+    const [salaryCurrency, setSalaryCurrency] = useState('GTQ');
+    const [submitError, setSubmitError] = useState('');
     const [recommendation, setRecommendation] = useState('');
     const [hasFamilyInCompany, setHasFamilyInCompany] = useState('');
     const [familyDetails, setFamilyDetails] = useState('');
@@ -114,7 +116,9 @@ const ContactForm = () => {
         jobtype: '',
         position: '',
         salary: '',
+        salaryCurrency: 'GTQ',
         lastsalary: '',
+        lastsalaryCurrency: 'GTQ',
         functions: '',
         referencesAllowed: '',
         dismissReason: '',
@@ -180,6 +184,7 @@ const ContactForm = () => {
         }
 
         setIsSubmitting(true);
+        setSubmitError('');
         const formData = new FormData();
     
         const formDataObject = {
@@ -198,6 +203,7 @@ const ContactForm = () => {
             trabajando_actualmente: currentlyWorking ? 'Sí' : 'No',
             disponibilidad_laboral: workAvailability || '',
             pretencion_salarial: salaryExpectation || '',
+            pretencion_moneda: salaryCurrency,
             recomendacion: recommendation || '',
             familiares_empresa: hasFamilyInCompany || '',
             detalles_familiar: familyDetails || '',
@@ -228,7 +234,9 @@ const ContactForm = () => {
                 jefe_inmediato: work.boss || '',
                 puesto: work.position || '',
                 salario_inicial: work.salary || '',
+                salario_inicial_moneda: work.salaryCurrency || 'GTQ',
                 salario_final: work.lastsalary || '',
+                salario_final_moneda: work.lastsalaryCurrency || 'GTQ',
                 desempeno: work.functions || '',
                 referencias: work.referencesAllowed ? 'Sí' : 'No',
                 motivo_retiro: work.dismissReason || '',
@@ -285,6 +293,7 @@ const ContactForm = () => {
             setCurrentlyWorking('');
             setWorkAvailability('');
             setSalaryExpectation('');
+            setSalaryCurrency('GTQ');
             setRecommendation('');
             setHasFamilyInCompany('');
             setFamilyDetails('');
@@ -302,6 +311,7 @@ const ContactForm = () => {
             setBehance('');
         } catch (err) {
             console.error('Error:', err);
+            setSubmitError(t('jobs:submit_error'));
         }finally {
             setIsSubmitting(false);
         }
@@ -651,6 +661,9 @@ const ContactForm = () => {
                                 name="salary" 
                                 required 
                                 value={work.salary}
+                                currency={work.salaryCurrency || 'GTQ'}
+                                onCurrencyChange={(v) => updateWorkField(index, 'salaryCurrency', v)}
+                                currencyLabel={t('jobs:currency_label')}
                                 onChange={(e) => updateWorkField(index, 'salary', e.target.value)}
                                 onBlur={() => setTouched(prev => ({ ...prev, salary: true }))}
                                 checkError={touched.salary && validateField('salary', work.salary)}
@@ -660,6 +673,9 @@ const ContactForm = () => {
                                 name="salary" 
                                 required 
                                 value={work.lastsalary}
+                                currency={work.lastsalaryCurrency || 'GTQ'}
+                                onCurrencyChange={(v) => updateWorkField(index, 'lastsalaryCurrency', v)}
+                                currencyLabel={t('jobs:currency_label')}
                                 onChange={(e) => updateWorkField(index, 'lastsalary', e.target.value)}
                                 onBlur={() => setTouched(prev => ({ ...prev, lastsalary: true }))}
                                 checkError={touched.lastsalary && validateField('salary', work.lastsalary)}
@@ -882,6 +898,9 @@ const ContactForm = () => {
                         label={t('jobs:personalquestion3')} 
                         name="salaryexpectation" 
                         value={salaryExpectation}
+                        currency={salaryCurrency}
+                        onCurrencyChange={setSalaryCurrency}
+                        currencyLabel={t('jobs:currency_label')}
                         required 
                         onChange={(e) => setSalaryExpectation(e.target.value)} 
                         onBlur={() => setTouched(prev => ({ ...prev, salaryExpectation: true }))}
@@ -970,6 +989,11 @@ const ContactForm = () => {
                         />
                     </div>
                 </div>
+            {submitError && (
+                <div role="alert" className='w-full mt-10 -mb-6 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700'>
+                    {submitError}
+                </div>
+            )}
             {
                 isSubmitting ? (
                     <button className='bg-black text-white py-2 px-4 rounded-2xl w-full mt-10 disabled:opacity-50 cursor-not-allowed' disabled>
